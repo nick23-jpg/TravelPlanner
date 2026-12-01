@@ -1,0 +1,46 @@
+# Builds the app and runs the unit tests on every push and pull request.
+# Results show on GitHub under the Actions tab, and as a check on each pull request.
+name: Android build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/TravelPlanner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      # gradlew loses its "can run" permission when committed from Windows
+      - name: Make gradlew runnable
+        run: chmod +x gradlew
+
+      - name: Compile the app
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Run the unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Save the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: src/TravelPlanner/app/build/reports/tests/testDebugUnitTest
+
+      - name: Save the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TravelPlanner-debug-apk
+          path: src/TravelPlanner/app/build/outputs/apk/debug/app-debug.apk

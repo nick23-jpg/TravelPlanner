@@ -112,7 +112,7 @@ fun TripListScreen(
             if (loadFailed) {
                 item {
                     Banner(
-                        "Some saved data couldn't be read, so it was set aside. A copy was kept on the phone.",
+                        "Some saved data couldn't be read. The last backup was loaded where there was one, and the damaged file was kept on the phone.",
                         MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer
                     )
                 }

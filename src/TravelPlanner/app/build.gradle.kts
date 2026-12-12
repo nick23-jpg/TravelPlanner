@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
+    jacoco
 }
 
 android {
@@ -22,6 +23,10 @@ android {
     }
 
     buildTypes {
+        // NFR-9: record which lines the unit tests run, for the coverage report below.
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -42,6 +47,9 @@ android {
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
+    }
+    testCoverage {
+        jacocoVersion = "0.8.12"
     }
     packaging {
         resources {
@@ -71,4 +79,36 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+// NFR-9: line coverage of the non-UI code (the data and logic packages) from the unit tests.
+// Run:    ./gradlew jacocoTestReport
+// Report: app/build/reports/jacoco/jacocoTestReport/html/index.html
+jacoco {
+    toolVersion = "0.8.12"
+}
+
+tasks.register<JacocoReport>("jacocoTestReport") {
+    group = "verification"
+    description = "Runs the unit tests and reports line coverage of the data and logic packages (NFR-9)."
+    dependsOn("testDebugUnitTest")
+
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+        csv.required.set(true)
+    }
+
+    val buildDir = layout.buildDirectory.get().asFile
+    classDirectories.setFrom(
+        fileTree(File(buildDir, "tmp/kotlin-classes/debug")) {
+            include("com/travelplanner/data/**", "com/travelplanner/logic/**")
+        }
+    )
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(
+        fileTree(buildDir) {
+            include("outputs/unit_test_code_coverage/debugUnitTest/*.exec", "jacoco/testDebugUnitTest.exec")
+        }
+    )
 }

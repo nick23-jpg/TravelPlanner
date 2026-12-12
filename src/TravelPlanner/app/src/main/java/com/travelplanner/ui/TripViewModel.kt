@@ -17,9 +17,12 @@ import com.travelplanner.data.Trip
 import com.travelplanner.data.User
 import com.travelplanner.data.newId
 import com.travelplanner.logic.BookingCopier
+import com.travelplanner.logic.BudgetCalculator
 import com.travelplanner.logic.Errors
+import com.travelplanner.logic.Invitations
 import com.travelplanner.logic.Money
 import com.travelplanner.logic.Permissions
+import com.travelplanner.logic.SampleData
 import com.travelplanner.logic.TripRules
 import com.travelplanner.logic.Validation
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +39,9 @@ data class SaveResult(val errors: Errors, val id: String? = null) {
 
 // The result of saving an activity: errors, or the activities it overlaps (FR-2.5).
 data class ActivityResult(val errors: Errors = emptyMap(), val overlaps: List<Activity> = emptyList(), val saved: Boolean = false)
+
+// The result of saving an expense: errors, or whether the trip is now over budget (US-07).
+data class ExpenseResult(val errors: Errors = emptyMap(), val overBudget: Boolean = false)
 
 private val NOT_ALLOWED: Errors = mapOf("form" to "Only the trip's Organizer can change this")
 
@@ -172,14 +178,16 @@ class TripViewModel(application: Application) : AndroidViewModel(application) {
         return emptyMap()
     }
 
-    fun saveExpense(tripId: String, expenseId: String?, amount: String, category: ExpenseCategory?, date: String, note: String): Errors {
-        val userId = me ?: return NOT_ALLOWED
-        val t = trip(tripId) ?: return NOT_ALLOWED
+    // US-07: overBudget is true when total spending is over the budget after this save,
+    // so the screen can warn and offer "Adjust budget" or "Review expenses".
+    fun saveExpense(tripId: String, expenseId: String?, amount: String, category: ExpenseCategory?, date: String, note: String): ExpenseResult {
+        val userId = me ?: return ExpenseResult(NOT_ALLOWED)
+        val t = trip(tripId) ?: return ExpenseResult(NOT_ALLOWED)
         val existing = expenseId?.let { id -> t.expenses.find { it.id == id } }
-        if (existing == null && !Permissions.canAddEntries(t, userId)) return NOT_ALLOWED
-        if (existing != null && !Permissions.canEditEntry(t, userId, existing.addedBy)) return NOT_ALLOWED
+        if (existing == null && !Permissions.canAddEntries(t, userId)) return ExpenseResult(NOT_ALLOWED)
+        if (existing != null && !Permissions.canEditEntry(t, userId, existing.addedBy)) return ExpenseResult(NOT_ALLOWED)
         val errors = Validation.expense(amount, category, date)
-        if (errors.isNotEmpty() || category == null) return errors
+        if (errors.isNotEmpty() || category == null) return ExpenseResult(errors)
 
         val expense = Expense(
             id = existing?.id ?: newId(),
@@ -189,8 +197,9 @@ class TripViewModel(application: Application) : AndroidViewModel(application) {
             note = note.trim(),
             addedBy = existing?.addedBy ?: userId
         )
-        repo.saveTrip(t.copy(expenses = t.expenses.filter { it.id != expense.id } + expense))
-        return emptyMap()
+        val saved = t.copy(expenses = t.expenses.filter { it.id != expense.id } + expense)
+        repo.saveTrip(saved)
+        return ExpenseResult(overBudget = BudgetCalculator.isOverBudget(saved))
     }
 
     fun deleteExpense(tripId: String, expenseId: String): Boolean {
@@ -286,34 +295,28 @@ class TripViewModel(application: Application) : AndroidViewModel(application) {
         val t = trip(tripId) ?: return "Trip not found"
         if (!Permissions.isOrganizer(t, me)) return "Only the Organizer can invite people"
         val invitee = container.users.findByEmail(email) ?: return "No account on this phone uses that email"
-        return when {
-            invitee.id == t.ownerId -> "You're already the Organizer of this trip"
-            invitee.id in t.memberIds -> "${invitee.firstName} is already on this trip"
-            invitee.id in t.invitedIds -> "${invitee.firstName} has already been invited"
-            else -> {
-                repo.saveTrip(t.copy(invitedIds = t.invitedIds + invitee.id))
+        return when (val result = Invitations.invite(t, invitee.id, invitee.firstName)) {
+            is Invitations.InviteResult.Refused -> result.message
+            is Invitations.InviteResult.Sent -> {
+                repo.saveTrip(result.trip)
                 null
             }
         }
     }
 
-    // FR-5.2: accepting adds the user as a Member; declining just removes the invitation.
+    // FR-5.2: accepting adds the user as a Member; declining is recorded so the Organizer sees it (US-10).
     fun acceptInvite(tripId: String) = answerInvite(tripId, accept = true)
     fun declineInvite(tripId: String) = answerInvite(tripId, accept = false)
 
     private fun answerInvite(tripId: String, accept: Boolean) {
         val userId = me ?: return
         val t = repo.getTrip(tripId) ?: return
-        if (userId !in t.invitedIds) return
-        repo.saveTrip(
-            t.copy(
-                invitedIds = t.invitedIds - userId,
-                memberIds = if (accept) t.memberIds + userId else t.memberIds
-            )
-        )
+        Invitations.answer(t, userId, accept)?.let { repo.saveTrip(it) }
     }
 
     fun cancelInvite(tripId: String, userId: String) = editTrip(tripId) { it.copy(invitedIds = it.invitedIds - userId) }
+
+    fun dismissDeclined(tripId: String, userId: String) = editTrip(tripId) { Invitations.dismissDeclined(it, userId) }
 
     // FR-5.8: their open responsibilities go back to the Organizer.
     fun removeMember(tripId: String, userId: String) = editTrip(tripId) { t ->
@@ -349,6 +352,16 @@ class TripViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteResponsibility(tripId: String, responsibilityId: String) =
         editTrip(tripId) { t -> t.copy(responsibilities = t.responsibilities.filter { it.id != responsibilityId }) }
+
+    // ---------- Test data (NFR-8) ----------
+
+    // Adds 20 sample trips (100 activities) for the signed-in user, replacing any earlier sample trips.
+    fun loadSampleData() {
+        val userId = me ?: return
+        repo.replaceTrips { all -> all.filterNot { SampleData.isSample(it) } + SampleData.trips(userId, LocalDate.now()) }
+    }
+
+    fun removeSampleData() = repo.replaceTrips { all -> all.filterNot { SampleData.isSample(it) } }
 
     // Organizer-only change to a trip. Does nothing for anyone else.
     private fun editTrip(tripId: String, change: (Trip) -> Trip) {

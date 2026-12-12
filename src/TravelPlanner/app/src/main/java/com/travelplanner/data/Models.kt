@@ -55,6 +55,8 @@ data class Trip(
     val ownerId: String = "",
     val memberIds: List<String> = emptyList(),
     val invitedIds: List<String> = emptyList(),
+    // FR-5.2 / US-10: people who declined, so the Organizer can see the answer.
+    val declinedIds: List<String> = emptyList(),
     val stops: List<Stop> = emptyList(),
     val activities: List<Activity> = emptyList(),
     // FR-3.1: no budget until the Organizer sets one.

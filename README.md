@@ -47,11 +47,51 @@ The application will have:
 | [User Stories](docs/UserStories.md) | User stories with acceptance criteria and story points |
 | [Product Backlog](docs/ProductBacklog.md) | Prioritized backlog traced to user stories and requirements |
 | [Risk Roster](docs/RiskRoster.md) | Project risks with probability, impact and mitigation |
+| [Testing](docs/Testing.md) | Unit tests, coverage, acceptance tests and non-functional checks |
+| [Sprint History](docs/SprintHistory.md) | What each sprint delivered, and the final retrospective |
+| [Use Case Diagram](docs/UseCaseDiagram.xml) | Actors and use cases (open in [draw.io](https://app.diagrams.net)) |
+| [Activity Diagrams](docs/ActivityDiagrams.xml) | Main user flows (open in [draw.io](https://app.diagrams.net)) |
+| [UI Mockups](https://www.figma.com/design/URfuMqbdEvlLTRCETfWV90) | Figma mockups of every screen |
+
+## Running the App
+
+1. Install [Android Studio](https://developer.android.com/studio) (it includes the JDK and Android SDK).
+2. Clone this repository and open the `src/TravelPlanner` folder in Android Studio.
+3. Let Gradle sync, then create an emulator (we used a Pixel 8 with Android 14, API 34). The app needs Android 8.0 (API 26) or newer.
+4. Press **Run**. Create an account to start; to try group planning, create a second account, then sign out and in to switch between them.
+
+To fill the app with test data, open the Account screen and tap **Load sample data** (20 trips, 100 activities). **Remove sample data** deletes only those trips.
+
+## Running the Tests
+
+From `src/TravelPlanner`:
+
+```
+./gradlew testDebugUnitTest      # unit tests
+./gradlew jacocoTestReport       # unit tests plus the coverage report
+```
+
+On Windows use `gradlew.bat`. The coverage report is at `app/build/reports/jacoco/jacocoTestReport/html/index.html`. GitHub Actions builds the app, runs the tests and saves the test report, coverage report and debug APK on every push and pull request.
+
+## Architecture
+
+The app follows MVVM with a repository layer (NFR-11):
+
+- `data`: the data classes and the repositories, the only code that reads and writes the JSON files (`users.json`, `trips.json`, `session.json`) in the app's private storage.
+- `logic`: the rules (validation, budget totals, permissions, invitations, itinerary order and overlaps, password hashing). Plain Kotlin with no Android code, so it is unit tested.
+- `ui`: `AuthViewModel` and `TripViewModel`, which check permissions and save through the repositories, and the Jetpack Compose screens, which only display data and call the ViewModels.
+
+## Iterations
+
+| Tag | Sprint | What it delivered |
+| --- | --- | --- |
+| `iteration-1` | Sprint 3 | First working app: trips, itinerary with overlap warning, budget and expenses, saved as JSON |
+| `iteration-2` | Sprint 3 | Accounts, group planning (invitations, roles, responsibilities), bookings, dashboard, stops, cover photos, travel information, unit tests and CI |
+| `iteration-3` | Sprint 4 | Remaining acceptance criteria (declined invitations, save-time over-budget warning), backup copy of saved data, sample data for performance testing, coverage report, testing documentation |
 
 ## Technologies Used
 
 - Kotlin
-- Java
 - Android Studio
 - Jetpack Compose
 - kotlinx.serialization
@@ -63,7 +103,7 @@ The application will have:
 
 ## Use of AI Tools
 
-With our instructor's approval, we used Claude AI to help plan the project and fine-tune its documentation, including the requirements, user stories, product backlog and risk roster. The team reviewed, edited and approved all content and made the final decisions on scope, priorities and design.
+With our instructor's approval, we used Claude AI to help plan the project and fine-tune its documentation, including the requirements, user stories, product backlog and risk roster. We also used it to help write, test and review the app's code. The team reviewed, edited and approved all content, tested every change, and made the final decisions on scope, priorities and design.
 
 ## Scrum Process
 
@@ -77,21 +117,25 @@ This project follows Scrum practices using:
 
 ## Repository Structure
 
-- `/docs` Scrum and requirements documents
-- `/src` Application source code
-
 <pre>
 TravelPlanner/
-│
 ├── README.md
-│
-│
-└── docs/
-    ├── ProductVision.md
-    ├── RequirementsSpecification.md
-    ├── ProductBacklog.md
-    ├── RiskRoster.md
-    └── UserStories.md
+├── .github/workflows/android.yml   build, unit tests and coverage on every push
+├── docs/
+│   ├── ProductVision.md
+│   ├── RequirementsSpecification.md
+│   ├── UserStories.md
+│   ├── ProductBacklog.md
+│   ├── RiskRoster.md
+│   ├── Testing.md
+│   ├── SprintHistory.md
+│   ├── UseCaseDiagram.xml
+│   └── ActivityDiagrams.xml
+└── src/TravelPlanner/               Android Studio project
+    └── app/src/
+        ├── main/java/com/travelplanner/
+        │   ├── data/                models, JSON storage, repositories
+        │   ├── logic/               rules and calculations
+        │   └── ui/                  ViewModels, screens, components, theme
+        └── test/java/com/travelplanner/   JUnit tests
 </pre>
-
-Sprint planning, review and retrospective documents (e.g. `docs/Sprint1Planning.md`) will be added to `/docs` as each sprint runs.

@@ -129,12 +129,12 @@ TravelPlanner is an Android app for planning trips. It covers trip management, i
 
 ## 4. Constraints and Assumptions
 
-- Built with Kotlin, Java, Compose Multiplatform and kotlinx.serialization in Android Studio, following the MVVM pattern. No backend or database is used.
+- Built with Kotlin, Jetpack Compose (Material 3) and kotlinx.serialization in Android Studio, following the MVVM pattern. No backend or database is used.
 - Android only, minimum version Android 8.0 (API 26), chosen for built-in date and time support (java.time). Tested on an Android 14+ emulator.
 - The app runs fully offline and needs no internet connection. All data, including user accounts, is stored as JSON files on the device.
 - Accounts, invitations and shared trips work between user accounts on the same device; users switch by signing out and signing in as another account. Sharing trips between separate devices is out of scope (see Out of Scope in the Product Vision).
 - Final delivery: first week of December 2026.
-- Team of three, working in 2-week Scrum sprints.
+- Team of three, working in four Scrum sprints of one to two weeks each, following the course's 8-week schedule (see the [Sprint History](SprintHistory.md)).
 - Users enter all travel details themselves; there are no provider integrations. Users are responsible for entering accurate trip, itinerary and expense information.
 
 ## 5. Glossary
@@ -153,3 +153,7 @@ TravelPlanner is an Android app for planning trips. It covers trip management, i
 | MoSCoW | Prioritization scheme: Must, Should, Could, Won't |
 | MVVM | Model–View–ViewModel, an architecture pattern that separates screens (View) from screen logic (ViewModel) and data (Model) |
 | OOP | Object-Oriented Programming, organizing code into classes and objects |
+| Organizer | The person who created a trip; can edit everything and manage members |
+| Member | A person who accepted an invitation to a trip; can view it, add bookings and expenses, and edit only what they added |
+| Sprint | A fixed period of work in Scrum that ends with a review and a retrospective |
+| Story points | A relative estimate of the effort a backlog item needs |

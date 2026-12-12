@@ -53,6 +53,28 @@ class RepositoryTest {
         assertTrue(File(folder.root, "trips.json.damaged").exists())
     }
 
+    @Test fun `a damaged file is replaced by the last backup (R-01)`() {
+        val file = File(folder.root, "trips.json")
+        val repo = TripRepository(file)
+        repo.saveTrip(trip("a"))
+        repo.saveTrip(trip("b")) // the backup now holds the version with only trip "a"
+        file.writeText("{ damaged")
+        val reopened = TripRepository(file)
+        assertTrue(reopened.loadFailed)
+        assertEquals(listOf("a"), reopened.trips.value.map { it.id })
+        assertTrue(File(folder.root, "trips.json.damaged").exists())
+    }
+
+    @Test fun `a save that cannot be written does not crash and keeps the last good file`() {
+        val file = File(folder.root, "trips.json")
+        val store = JsonFileStore(file, kotlinx.serialization.builtins.ListSerializer(Trip.serializer())) { emptyList() }
+        assertTrue(store.save(listOf(trip("a"))))
+        File(folder.root, "trips.json.tmp").mkdir() // a folder where the temporary file should go
+        assertFalse(store.save(listOf(trip("b"))))
+        assertTrue(store.saveFailed)
+        assertEquals(listOf("a"), store.load().map { it.id })
+    }
+
     @Test fun `users are found by email ignoring case, passwords are not stored in plain text (NFR-14)`() {
         val file = File(folder.root, "users.json")
         val repo = UserRepository(file)

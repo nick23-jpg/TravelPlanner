@@ -35,6 +35,9 @@ class TripRepository(file: File) {
         saveTrip(change(trip))
     }
 
+    // Changes many trips with one save (used to load and remove the NFR-8 sample data).
+    fun replaceTrips(change: (List<Trip>) -> List<Trip>) = update(change(_trips.value))
+
     // Trips saved by Iteration 1 have no owner. The first account to sign in becomes their owner.
     fun claimTripsWithoutOwner(userId: String) {
         if (_trips.value.none { it.ownerId.isBlank() }) return

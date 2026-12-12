@@ -36,7 +36,7 @@ TravelPlanner for CP3490 Software Engineering, Fall 2026
 
 ## Future Ideas
 
-These ideas are not yet requirements. They can be moved into the backlog if time allows.
+These ideas were not built in this version. They are candidates for a later release.
 
 - Calendar (month) view of the trip
 - Notifications and reminders

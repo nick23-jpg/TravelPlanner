@@ -111,6 +111,21 @@ fun MembersScreen(vm: TripViewModel, tripId: String, onBack: () -> Unit) {
                 if (organizer) TextButton(onClick = { vm.cancelInvite(tripId, invitedId) }) { Text("Cancel invite") }
             }
         }
+        // US-10: the Organizer sees who declined. Inviting them again clears this line.
+        if (organizer) {
+            trip.declinedIds.forEach { declinedId ->
+                val person = vm.user(declinedId) ?: return@forEach
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(person.initials)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(person.fullName, style = MaterialTheme.typography.titleSmall)
+                        Text("Declined the invitation", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                    TextButton(onClick = { vm.dismissDeclined(tripId, declinedId) }) { Text("Dismiss") }
+                }
+            }
+        }
 
         // FR-5.6
         SectionHeader("Responsibilities") {

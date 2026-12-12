@@ -47,7 +47,7 @@
         <mxCell id="p1-A8" parent="p1-lane1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Ask: “Copy bookings from your earlier trip?”" vertex="1">
           <mxGeometry height="60" width="200" x="220" y="900" as="geometry"/>
         </mxCell>
-        <mxCell id="p1-A13" parent="p1-lane1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Show an error: the trip could not be saved (NFR-6)" vertex="1">
+        <mxCell id="p1-A13" parent="p1-lane1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Keep the last good file; the app keeps running (NFR-6)" vertex="1">
           <mxGeometry height="60" width="180" x="30" y="1535" as="geometry"/>
         </mxCell>
         <mxCell id="p1-END2" parent="p1-lane1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
@@ -650,13 +650,13 @@
         <mxCell id="p5-I3" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Find an account with this email on this device (FR-5.1)" vertex="1">
           <mxGeometry height="70" width="200" x="70" y="300" as="geometry"/>
         </mxCell>
-        <mxCell id="p5-I5" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Save an invitation with status PENDING" vertex="1">
+        <mxCell id="p5-I5" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Add them to the trip’s invited list" vertex="1">
           <mxGeometry height="60" width="200" x="70" y="520" as="geometry"/>
         </mxCell>
-        <mxCell id="p5-I9" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Add them to the trip as a Member; set status ACCEPTED (FR-5.3)" vertex="1">
+        <mxCell id="p5-I9" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Move them from invited to Members (FR-5.3)" vertex="1">
           <mxGeometry height="70" width="200" x="70" y="1040" as="geometry"/>
         </mxCell>
-        <mxCell id="p5-I11" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Set the invitation status to DECLINED" vertex="1">
+        <mxCell id="p5-I11" parent="p5-lane3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Move them from invited to declined" vertex="1">
           <mxGeometry height="50" width="200" x="70" y="1320" as="geometry"/>
         </mxCell>
         <mxCell id="p5-act3-e2" edge="1" parent="1" source="p5-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=10;fontSize=11;labelBackgroundColor=#ffffff;endArrow=open;endSize=10;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontColor=#000000;strokeColor=#000000;" target="p5-I1" value="">
@@ -715,7 +715,7 @@
         <mxCell id="p5-act3-e18" edge="1" parent="1" source="p5-I12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;jumpStyle=arc;jumpSize=10;fontSize=11;labelBackgroundColor=#ffffff;endArrow=open;endSize=10;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontColor=#000000;strokeColor=#000000;" target="p5-END2" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="p5-act3-v19" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=16;align=left;verticalAlign=top;spacing=12;fontSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Invite Members&lt;/b&gt;&lt;br&gt;Covers US-10 (invite, then accept or decline).&lt;br&gt;&lt;br&gt;&lt;b&gt;Precondition:&lt;/b&gt; the Organizer is signed in and has the trip open. The invited person already has an account on this device.&lt;br&gt;&lt;b&gt;Postcondition:&lt;/b&gt; the invitation is ACCEPTED (they see the shared trip) or DECLINED (the Organizer sees that).&lt;br&gt;&lt;br&gt;Both people use the same device: the member sees the invitation the next time they sign in to their own account." vertex="1">
+        <mxCell id="p5-act3-v19" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=16;align=left;verticalAlign=top;spacing=12;fontSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="&lt;b&gt;Invite Members&lt;/b&gt;&lt;br&gt;Covers US-10 (invite, then accept or decline).&lt;br&gt;&lt;br&gt;&lt;b&gt;Precondition:&lt;/b&gt; the Organizer is signed in and has the trip open. The invited person already has an account on this device.&lt;br&gt;&lt;b&gt;Postcondition:&lt;/b&gt; the person is a Member (they see the shared trip) or is listed as Declined on the Organizer’s Members screen.&lt;br&gt;&lt;br&gt;Both people use the same device: the member sees the invitation the next time they sign in to their own account." vertex="1">
           <mxGeometry height="230" width="340" x="1680" as="geometry"/>
         </mxCell>
       </root>
@@ -898,7 +898,7 @@
         <mxCell id="p7-G7" parent="p7-lane1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Update the data in memory" vertex="1">
           <mxGeometry height="50" width="200" x="130" y="780" as="geometry"/>
         </mxCell>
-        <mxCell id="p7-G10" parent="p7-lane1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Show an error: the change wasn’t saved; the last good file is kept (NFR-6)" vertex="1">
+        <mxCell id="p7-G10" parent="p7-lane1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=14;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontStyle=0;align=center;verticalAlign=middle;" value="Keep the last good file untouched; the app keeps running (NFR-6)" vertex="1">
           <mxGeometry height="60" width="220" x="110" y="1070" as="geometry"/>
         </mxCell>
         <mxCell id="p7-END3" parent="p7-lane1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">

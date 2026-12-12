@@ -19,6 +19,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -36,9 +37,11 @@ import com.travelplanner.data.Role
 import com.travelplanner.data.User
 import com.travelplanner.logic.Permissions
 import com.travelplanner.logic.PhotoMatcher
+import com.travelplanner.logic.SampleData
 import com.travelplanner.ui.AuthViewModel
 import com.travelplanner.ui.TripViewModel
 import com.travelplanner.ui.components.Avatar
+import com.travelplanner.ui.components.ConfirmDialog
 import com.travelplanner.ui.components.FormScaffold
 import com.travelplanner.ui.components.SectionHeader
 import com.travelplanner.ui.components.TripPhoto
@@ -55,6 +58,7 @@ fun AccountScreen(auth: AuthViewModel, vm: TripViewModel, user: User, onBack: ()
     var phone by rememberSaveable { mutableStateOf(user.phone) }
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
     var saved by remember { mutableStateOf(false) }
+    var confirmSample by remember { mutableStateOf(false) }
     val changed = firstName != user.firstName || lastName != user.lastName || email != user.email || phone != user.phone
 
     FormScaffold(
@@ -117,5 +121,30 @@ fun AccountScreen(auth: AuthViewModel, vm: TripViewModel, user: User, onBack: ()
                 }
             }
         }
+
+        // NFR-8: fill the app with 20 trips and 100 activities, then time how fast each screen opens.
+        SectionHeader("Testing")
+        Text(
+            "Adds ${SampleData.TRIP_COUNT} sample trips with ${SampleData.TRIP_COUNT * SampleData.ACTIVITIES_PER_TRIP} activities to your account. Your own trips aren't changed.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { confirmSample = true }, modifier = Modifier.weight(1f)) { Text("Load sample data") }
+            OutlinedButton(
+                onClick = { vm.removeSampleData() },
+                enabled = trips.any { SampleData.isSample(it) },
+                modifier = Modifier.weight(1f)
+            ) { Text("Remove sample data") }
+        }
+    }
+
+    if (confirmSample) {
+        ConfirmDialog(
+            title = "Load sample data?",
+            text = "${SampleData.TRIP_COUNT} sample trips will be added to your account. Use Remove sample data to delete them afterwards.",
+            confirmLabel = "Load",
+            onConfirm = { vm.loadSampleData(); confirmSample = false },
+            onDismiss = { confirmSample = false }
+        )
     }
 }

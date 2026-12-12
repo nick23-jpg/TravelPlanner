@@ -2,7 +2,7 @@
 
 TravelPlanner for CP3490 Software Engineering, Fall 2026
 
-Each story links to the requirements it covers in the [Requirements Specification](../RequirementsSpecification.md).
+Each story links to the requirements it covers in the [Requirements Specification](RequirementsSpecification.md).
 
 ## Trip Management
 

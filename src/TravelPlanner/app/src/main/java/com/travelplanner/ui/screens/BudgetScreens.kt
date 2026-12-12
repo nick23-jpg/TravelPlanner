@@ -267,6 +267,11 @@ fun ExpenseFormScreen(vm: TripViewModel, tripId: String, expenseId: String?, onD
     var note by rememberSaveable { mutableStateOf(existing?.note ?: "") }
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
     var confirmDelete by remember { mutableStateOf(false) }
+    // US-07: after a save that leaves the trip over budget, warn and offer two choices.
+    var showOverBudget by remember { mutableStateOf(false) }
+    var adjustingBudget by remember { mutableStateOf(false) }
+    val organizer = Permissions.isOrganizer(trip, vm.currentUserId.collectAsState().value)
+    val latest = vm.myTrips.collectAsState().value.find { it.id == tripId } ?: trip
 
     FormScaffold(
         title = if (existing == null) "Add expense" else "Edit expense",
@@ -284,11 +289,47 @@ fun ExpenseFormScreen(vm: TripViewModel, tripId: String, expenseId: String?, onD
         errors["form"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
             onClick = {
-                errors = vm.saveExpense(tripId, expenseId, amount, category, date, note)
-                if (errors.isEmpty()) onDone()
+                val result = vm.saveExpense(tripId, expenseId, amount, category, date, note)
+                errors = result.errors
+                if (errors.isEmpty()) {
+                    if (result.overBudget) showOverBudget = true else onDone()
+                }
             },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         ) { Text(if (existing == null) "Add expense" else "Save changes") }
+    }
+
+    if (showOverBudget) {
+        val spent = BudgetCalculator.totalSpent(latest)
+        val over = -(BudgetCalculator.remaining(latest) ?: 0L)
+        AlertDialog(
+            onDismissRequest = { showOverBudget = false; onDone() },
+            icon = { Icon(Icons.Outlined.WarningAmber, contentDescription = null) },
+            title = { Text("You're over budget") },
+            text = {
+                Text(
+                    "The expense was saved. Spending is now ${formatMoney(spent, latest.currency)}, " +
+                        "which is ${formatMoney(over, latest.currency)} over the budget." +
+                        if (organizer) "" else " Only the Organizer can change the budget."
+                )
+            },
+            confirmButton = {
+                if (organizer) {
+                    TextButton(onClick = { showOverBudget = false; adjustingBudget = true }) { Text("Adjust budget") }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOverBudget = false; onDone() }) { Text("Review expenses") }
+            }
+        )
+    }
+
+    if (adjustingBudget) {
+        SetBudgetDialog(
+            latest,
+            onSave = { amount, currency -> vm.setBudget(tripId, amount, currency) },
+            onClose = { adjustingBudget = false; onDone() }
+        )
     }
 
     if (confirmDelete && existing != null) {

@@ -3,7 +3,9 @@
 name: Android build
 
 on:
+  # Branch pushes and pull requests only. Pushing a tag (like iteration-3) doesn't start another build.
   push:
+    branches: ['**']
   pull_request:
 
 jobs:

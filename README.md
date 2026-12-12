@@ -49,8 +49,8 @@ The application will have:
 | [Risk Roster](docs/RiskRoster.md) | Project risks with probability, impact and mitigation |
 | [Testing](docs/Testing.md) | Unit tests, coverage, acceptance tests and non-functional checks |
 | [Sprint History](docs/SprintHistory.md) | What each sprint delivered, and the final retrospective |
-| [Use Case Diagram](docs/UseCaseDiagram.xml) | Actors and use cases (open in [draw.io](https://app.diagrams.net)) |
-| [Activity Diagrams](docs/ActivityDiagrams.xml) | Main user flows (open in [draw.io](https://app.diagrams.net)) |
+| [Use Case Diagram](docs/UseCaseDiagram.pdf) | Actors and use cases (UML) |
+| [Activity Diagrams](docs/ActivityDiagrams.pdf) | The eight main user flows (UML) |
 | [UI Mockups](https://www.figma.com/design/URfuMqbdEvlLTRCETfWV90) | Figma mockups of every screen |
 
 ## Running the App
@@ -129,8 +129,8 @@ TravelPlanner/
 │   ├── RiskRoster.md
 │   ├── Testing.md
 │   ├── SprintHistory.md
-│   ├── UseCaseDiagram.xml
-│   └── ActivityDiagrams.xml
+│   ├── UseCaseDiagram.pdf
+│   └── ActivityDiagrams.pdf
 └── src/TravelPlanner/               Android Studio project
     └── app/src/
         ├── main/java/com/travelplanner/

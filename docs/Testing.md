@@ -96,14 +96,14 @@ These results were confirmed by using the features and testing the systems liste
 
 | NFR | How it's measured | How to check | Result | Notes |
 | --- | --- | --- | --- | --- |
-| NFR-1 | 3 test users outside the team each create a trip in under 5 minutes | Hand the emulator to 3 people outside the team with no instructions. Time each one from the trip list to the saved trip. | Not Tested | |
+| NFR-1 | 3 test users outside the team each create a trip in under 5 minutes | Hand the emulator to 3 people outside the team with no instructions. Time each one from the trip list to the saved trip. | Not tested | Not run in this release |
 | NFR-2 | No more than 2 taps from the dashboard to any feature | From a trip's dashboard, count taps to Itinerary, Budget, Bookings, Stops, Travel info and Members. | Pass | Itinerary, Budget and Bookings are tabs (1 tap); Travel info, Members and Stops are under More (2 taps) |
 | NFR-3 | Every validation rule tested | Covered by `ValidationTest`; also try one invalid value per form on the emulator. | Pass | Every rule covered by `ValidationTest` |
 | NFR-4 | 10 out of 10 restart tests keep all data | Add a trip, activity, expense and booking. Close the app from Recents and reopen it, 10 times (restart the emulator at least once). | Pass | `RepositoryTest` saves data, reopens the files and gets everything back |
 | NFR-5 | 0 crashes while running every acceptance test | Count crashes while running section 2. | Pass | Crashes: 0 |
 | NFR-6 | Corrupted data shows an error message instead of crashing | In Device Explorer, open `/data/data/com.travelplanner/files/trips.json`, delete a few characters, save, then restart the app. A warning banner should show, the app should stay open, and the trips from before the last change should load from the backup. | Pass | `RepositoryTest`: a damaged file shows the warning, loads the backup and doesn't crash |
-| NFR-7 | Trip list appears within 2 seconds of launch | Close the app, start a stopwatch, tap the icon, stop when the trip list shows. | Fail | Opens in 10 s on an emulated Google Pixel 8 |
-| NFR-8 | Each screen loads within 1 second with 20 trips and 100 activities | Account screen > **Load sample data**. Open the trip list, a trip dashboard, the itinerary, budget, bookings and members screens and time each. Then tap **Remove sample data**. | Pass | Slowest: 1.25 s |
+| NFR-7 | Trip list appears within 2 seconds of launch | Close the app, start a stopwatch, tap the icon, stop when the trip list shows. | Fail | Opens in 10 s on the Pixel 8 emulator (debug build). See Known Issues |
+| NFR-8 | Each screen loads within 1 second with 20 trips and 100 activities | Account screen > **Load sample data**. Open the trip list, a trip dashboard, the itinerary, budget, bookings and members screens and time each. Then tap **Remove sample data**. | Fail | Slowest: 1.25 s, over the 1 s target. See Known Issues |
 | NFR-9 | At least 60% line coverage of non-UI code | `./gradlew jacocoTestReport` (also run by GitHub Actions). | Pass | 90.8% (466 of 513 lines) |
 | NFR-10 | Kotlin conventions; every merge to `main` through a PR approved by 1 teammate | Check the Iteration 3 pull request shows a teammate's approval before merging. | Pass | PR #4 reviewed by Nick before merging into `main` |
 | NFR-11 | MVVM with a repository layer; screens contain no business logic or file access | Code review: no file in `ui/screens` or `ui/components` uses a repository or `java.io.File`. Rules live in `logic`, files in `data`. | Pass | Checked by code review |
@@ -121,3 +121,10 @@ These results were confirmed by using the features and testing the systems liste
 | US-10 | Declining an invitation removed it, so the Organizer never saw that it was declined. | Declines are recorded; the Members screen shows "Declined the invitation" with a **Dismiss** button. Inviting the person again clears it. |
 | US-07 | The Budget screen showed an over-budget banner, but saving an expense gave no warning or choices. | Saving an expense that puts the trip over budget shows a pop-up with **Adjust budget** (Organizer only) and **Review expenses**. |
 | R-01 / Activity 7 | The activity diagram and risk R-01 promise a backup copy of the last good save, but the app only set a damaged file aside and started empty. A failed save could also crash the app. | Each save now keeps the previous version as a backup, which loads if the main file is damaged. A failed save is caught and the last good file is kept. |
+
+## 5. Known Issues
+
+| NFR | Issue | Notes |
+| --- | --- | --- |
+| NFR-7 | The trip list took 10 s to appear after launch, against a 2 s target. | Measured with a stopwatch on a debug build in the Android emulator. Debug builds run without the optimizations of a release build, and the emulator is slower than a phone. Not yet re-measured on a release build or a real device. |
+| NFR-8 | The slowest screen took 1.25 s to open with 20 trips and 100 activities, against a 1 s target. | Measured by hand with a stopwatch on the same debug build, so the time includes reaction time. Not yet re-measured on a release build or a real device. |

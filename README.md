@@ -109,8 +109,6 @@ With our instructor's approval, we used Claude AI to help plan the project and f
 
 This project follows Scrum practices using:
 
-- GitHub Issues
-- GitHub Projects
 - Pull Requests
 - Sprint Reviews
 - Sprint Retrospectives

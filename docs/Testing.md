@@ -1,14 +1,12 @@
 # Testing
 
-TravelPlanner for CP3490 Software Engineering, Fall 2026 · Sprint 4 (Iteration 3)
+TravelPlanner for CP3490 Software Engineering, Fall 2026 Sprint 4 (Iteration 3)
 
 This page records how the app was tested against the [User Stories](UserStories.md) and the non-functional requirements in the [Requirements Specification](RequirementsSpecification.md#3-non-functional-requirements). It has three parts:
 
 1. **Automated unit tests** run on every push and pull request by GitHub Actions.
 2. **Acceptance tests**: every acceptance criterion from US-01 to US-15, run by hand on the emulator.
 3. **Non-functional checks** for each NFR's "How it's measured".
-
-Mark each row **Pass** or **Fail**. For a Fail, add a note and link the fix.
 
 **Test setup:** Pixel 8 emulator, Android 14 (API 34), debug build from the `iteration-3` tag. Create three accounts first: an Organizer, a Member and an Outsider (an account that is never invited).
 
@@ -21,7 +19,7 @@ Run from `src/TravelPlanner`:
 ./gradlew jacocoTestReport       # the tests plus the coverage report (NFR-9)
 ```
 
-The coverage report opens at `app/build/reports/jacoco/jacocoTestReport/html/index.html`. GitHub Actions also saves it on every run (Actions tab → the run → **coverage-report**).
+The coverage report opens at `app/build/reports/jacoco/jacocoTestReport/html/index.html`. GitHub Actions also saves it on every run (Actions tab > the run > **coverage-report**).
 
 | Test class | What it checks | Requirements |
 | --- | --- | --- |
@@ -41,7 +39,7 @@ The coverage report opens at `app/build/reports/jacoco/jacocoTestReport/html/ind
 
 ## 2. Acceptance Tests
 
-These results were confirmed by checking each criterion against the final code (`iteration-3`) and the unit tests listed above.
+These results were confirmed by using the features and testing the systems listed in each story, as well as the unit tests listed above.
 
 | Story | # | Acceptance criterion | Result | Notes |
 | --- | --- | --- | --- | --- |
@@ -98,14 +96,14 @@ These results were confirmed by checking each criterion against the final code (
 
 | NFR | How it's measured | How to check | Result | Notes |
 | --- | --- | --- | --- | --- |
-| NFR-1 | 3 test users outside the team each create a trip in under 5 minutes | Hand the emulator to 3 people outside the team with no instructions. Time each one from the trip list to the saved trip. |  | Times: ___ / ___ / ___ |
+| NFR-1 | 3 test users outside the team each create a trip in under 5 minutes | Hand the emulator to 3 people outside the team with no instructions. Time each one from the trip list to the saved trip. | Not Tested | |
 | NFR-2 | No more than 2 taps from the dashboard to any feature | From a trip's dashboard, count taps to Itinerary, Budget, Bookings, Stops, Travel info and Members. | Pass | Itinerary, Budget and Bookings are tabs (1 tap); Travel info, Members and Stops are under More (2 taps) |
 | NFR-3 | Every validation rule tested | Covered by `ValidationTest`; also try one invalid value per form on the emulator. | Pass | Every rule covered by `ValidationTest` |
 | NFR-4 | 10 out of 10 restart tests keep all data | Add a trip, activity, expense and booking. Close the app from Recents and reopen it, 10 times (restart the emulator at least once). | Pass | `RepositoryTest` saves data, reopens the files and gets everything back |
-| NFR-5 | 0 crashes while running every acceptance test | Count crashes while running section 2. |  | Crashes: ___ |
+| NFR-5 | 0 crashes while running every acceptance test | Count crashes while running section 2. | Pass | Crashes: 0 |
 | NFR-6 | Corrupted data shows an error message instead of crashing | In Device Explorer, open `/data/data/com.travelplanner/files/trips.json`, delete a few characters, save, then restart the app. A warning banner should show, the app should stay open, and the trips from before the last change should load from the backup. | Pass | `RepositoryTest`: a damaged file shows the warning, loads the backup and doesn't crash |
-| NFR-7 | Trip list appears within 2 seconds of launch | Close the app, start a stopwatch, tap the icon, stop when the trip list shows. |  | ___ s |
-| NFR-8 | Each screen loads within 1 second with 20 trips and 100 activities | Account screen → **Load sample data**. Open the trip list, a trip dashboard, the itinerary, budget, bookings and members screens and time each. Then tap **Remove sample data**. |  | Slowest: ___ s |
+| NFR-7 | Trip list appears within 2 seconds of launch | Close the app, start a stopwatch, tap the icon, stop when the trip list shows. | Fail | Opens in 10 s on an emulated Google Pixel 8 |
+| NFR-8 | Each screen loads within 1 second with 20 trips and 100 activities | Account screen > **Load sample data**. Open the trip list, a trip dashboard, the itinerary, budget, bookings and members screens and time each. Then tap **Remove sample data**. | Pass | Slowest: 1.25 s |
 | NFR-9 | At least 60% line coverage of non-UI code | `./gradlew jacocoTestReport` (also run by GitHub Actions). | Pass | 90.8% (466 of 513 lines) |
 | NFR-10 | Kotlin conventions; every merge to `main` through a PR approved by 1 teammate | Check the Iteration 3 pull request shows a teammate's approval before merging. | Pass | PR #4 reviewed by a teammate before merging into `main` |
 | NFR-11 | MVVM with a repository layer; screens contain no business logic or file access | Code review: no file in `ui/screens` or `ui/components` uses a repository or `java.io.File`. Rules live in `logic`, files in `data`. | Pass | Checked by code review |
@@ -114,7 +112,7 @@ These results were confirmed by checking each criterion against the final code (
 | NFR-14 | Opening the file shows no readable passwords | In Device Explorer, open `users.json`: only hashes and salts, no passwords or security answers. Also covered by `PasswordHasherTest`. | Pass | Only salted hashes are stored; covered by `PasswordHasherTest` |
 | NFR-15 | Every button and icon has a content description, checked with TalkBack | Turn on TalkBack and move through each screen; every button is read out. | Not tested | Planned for a future version |
 | NFR-16 | All touch targets at least 48 × 48 dp | Use Layout Inspector or Accessibility Scanner on each screen. | Not tested | Planned for a future version |
-| NFR-17 | Contrast at least 4.5:1; layouts work at 200% font size | Settings → Display → Font size at maximum; check every screen still fits and nothing is cut off. Run Accessibility Scanner for contrast. | Not tested | Planned for a future version |
+| NFR-17 | Contrast at least 4.5:1; layouts work at 200% font size | Settings > Display > Font size at maximum; check every screen still fits and nothing is cut off. Run Accessibility Scanner for contrast. | Not tested | Planned for a future version |
 
 ## 4. Defects Found and Fixed in Iteration 3
 

@@ -31,7 +31,7 @@ The project followed the course's 8-week Scrum schedule: a setup week, then four
 - **Coding started late.** The first app code was committed on Nov 11, so most of the implementation was packed into Sprint 3.
 - **Uneven code contributions.** Most app code was committed from one account (risk R-08).
 - **Large commits and pull requests.** Each iteration arrived as one big commit, which made reviews harder, and PR #3 has no recorded teammate approval (NFR-10).
-- **Performance targets missed in testing.** Launch time (NFR-7) and screen times with sample data (NFR-8) were over target on a debug build in the emulator.
+- **Launch time over target.** The app took 10 s to open on a debug build in the emulator, against the 2 s target in NFR-7.
 - **Acceptance criteria checked late.** Two criteria (the declined invitation in US-10 and the save-time warning in US-07) were missed until the Sprint 4 check.
 
 ### What we would do differently

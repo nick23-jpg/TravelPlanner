@@ -43,11 +43,11 @@ The coverage report opens at `app/build/reports/jacoco/jacocoTestReport/html/ind
 
 | Story | # | Acceptance criterion | Result | Notes |
 | --- | --- | --- | --- | --- |
-| [US-01](UserStories.md#us-01) | 1 | Given I fill in a name, destination, start date, end date and number of travelers, when I tap Save, then the trip appears in my trip list. |  |  |
-| [US-01](UserStories.md#us-01) | 2 | Given the end date is before the start date, when I tap Save, then I see an error and the trip is not saved. |  |  |
-| [US-01](UserStories.md#us-01) | 3 | Given a required field is empty, or the number of travelers is less than 1, when I tap Save, then that field is highlighted with an error. |  |  |
-| [US-02](UserStories.md#us-02) | 1 | Given I have several trips, when I open the app, then they are listed by start date with upcoming trips first. |  |  |
-| [US-02](UserStories.md#us-02) | 2 | Given I edit a trip's details, when I tap Save, then the changes show in the trip list and on the dashboard. |  |  |
+| [US-01](UserStories.md#us-01) | 1 | Given I fill in a name, destination, start date, end date and number of travelers, when I tap Save, then the trip appears in my trip list. | Pass |  |
+| [US-01](UserStories.md#us-01) | 2 | Given the end date is before the start date, when I tap Save, then I see an error and the trip is not saved. | Pass |  |
+| [US-01](UserStories.md#us-01) | 3 | Given a required field is empty, or the number of travelers is less than 1, when I tap Save, then that field is highlighted with an error. | Pass |  |
+| [US-02](UserStories.md#us-02) | 1 | Given I have several trips, when I open the app, then they are listed by start date with upcoming trips first. | Pass |  |
+| [US-02](UserStories.md#us-02) | 2 | Given I edit a trip's details, when I tap Save, then the changes show in the trip list and on the dashboard. | Pass |  |
 | [US-02](UserStories.md#us-02) | 3 | Given I tap Delete on a trip, when I confirm, then the trip and everything in it are removed; when I cancel, nothing changes. |  |  |
 | [US-03](UserStories.md#us-03) | 1 | Given a trip from June 1 to June 10, when I add Toronto (June 1–4) and Montreal (June 4–10), then both stops appear in order on the trip. |  |  |
 | [US-03](UserStories.md#us-03) | 2 | Given I try to add a stop date that is outside of the trip dates, when I tap save, then I see an error. |  |  |
